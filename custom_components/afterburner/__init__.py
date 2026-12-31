@@ -67,3 +67,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: AfterburnerConfigEntry) 
 async def async_unload_entry(hass: HomeAssistant, entry: AfterburnerConfigEntry) -> bool:
     """Unload a config entry and its platforms."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+async def _async_entry_updated(
+    hass: HomeAssistant, entry: AfterburnerConfigEntry
+) -> None:
+    """Reload the config entry after options or metadata changes."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: AfterburnerConfigEntry
+) -> bool:
+    """Set up Afterburner from a config entry."""
+    if not await mqtt.async_wait_for_mqtt_client(hass):
+        raise ConfigEntryNotReady("MQTT integration is not ready")
+
+    device_id: str = entry.options.get(CONF_DEVICE_ID, entry.data[CONF_DEVICE_ID])
+    entry.runtime_data = AfterburnerRuntimeData(
+        device_id=device_id,
+        device_info=build_device_info(device_id),
+    )
+
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
