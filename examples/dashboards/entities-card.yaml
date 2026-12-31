@@ -1,37 +1,96 @@
 type: entities
+title: Main Floor Afterburner
+show_header_toggle: false
 entities:
+  # Controls
   - entity: climate.main_floor_afterburner_afterburner62497c_heater_thermostat
+    name: Heater Thermostat
   - entity: switch.main_floor_afterburner_afterburner62497c_diesel_thermostat_on_off
+    name: Diesel Thermostat
   - entity: number.main_floor_afterburner_afterburner62497c_afterburner_fixed_pump_rate
+    name: Fixed Pump Rate
+
+  - type: section
+    label: Actions
   - entity: button.main_floor_afterburner_afterburner62497c_afterburner_fuel_prime
+    name: Fuel Prime
   - entity: button.main_floor_afterburner_afterburner62497c_afterburner_reset_trip_fuel
+    name: Reset Trip Fuel
+
+  - type: section
+    label: State & Errors
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_state
+    name: Afterburner State
   - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_thermostat_run_state
+    name: Thermostat Run State
   - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_thermostat_run_string
+    name: Thermostat Run Status
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_error_state
+    name: Error State
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_error_string
+    name: Error Details
+
+  - type: section
+    label: Temperatures
   - entity: sensor.main_floor_afterburner_afterburner62497c_heater_desired_temperature
+    name: Desired Temperature
   - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_current_temperature
+    name: Current Temperature
   - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_additional_temperature
+    name: Additional Temperature
   - entity: sensor.main_floor_afterburner_afterburner62497c_body_temperature
-  - entity: sensor.main_floor_afterburner_afterburner62497c_heater_fuel_usage
-  - entity: sensor.main_floor_afterburner_afterburner62497c_total_fuel_used
-  - entity: sensor.main_floor_afterburner_afterburner62497c_glowplug_time
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_current
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_voltage
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_thermostat
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_thermostat_mode
-  - entity: sensor.main_floor_afterburner_afterburner62497c_input_voltage
-  - entity: sensor.main_floor_afterburner_afterburner62497c_fan_rpm
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate_actual
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_pump_fixed_rate
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_mode
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_enable
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_start_temperature
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_rise
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_target_temperature
-  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_hold
+    name: Body Temperature
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_pcb_temperature
+    name: PCB Temperature
+
+  - type: section
+    label: Fuel & Pump
+  - entity: sensor.main_floor_afterburner_afterburner62497c_heater_fuel_usage
+    name: Fuel Usage
+  - entity: sensor.main_floor_afterburner_afterburner62497c_total_fuel_used
+    name: Total Fuel Used
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate
+    name: Fuel Rate
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate_actual
+    name: Actual Fuel Rate
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_pump_fixed_rate
+    name: Pump Fixed Rate
+
+  - type: section
+    label: Glow Plug, Fan & Power
+  - entity: sensor.main_floor_afterburner_afterburner62497c_glowplug_time
+    name: Glow Plug Time
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_current
+    name: Glow Current
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_voltage
+    name: Glow Voltage
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_thermostat
+    name: Glow Thermostat
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_thermostat_mode
+    name: Glow Thermostat Mode
+  - entity: sensor.main_floor_afterburner_afterburner62497c_input_voltage
+    name: Input Voltage
+  - entity: sensor.main_floor_afterburner_afterburner62497c_fan_rpm
+    name: Fan RPM
+
+  - type: section
+    label: Frost Protection
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_mode
+    name: Frost Mode
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_enable
+    name: Frost Enable
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_start_temperature
+    name: Frost Start Temp
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_rise
+    name: Frost Rise
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_target_temperature
+    name: Frost Target Temp
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_hold
+    name: Frost Hold
+
+  - type: section
+    label: Diagnostics
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_wifi_signal
+    name: Wi-Fi Signal
   - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_total_runtime
+    name: Total Runtime
