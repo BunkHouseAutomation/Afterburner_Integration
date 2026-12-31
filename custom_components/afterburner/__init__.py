@@ -91,3 +91,37 @@ async def async_setup_entry(
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+async def test_options_flow_updates_entry_and_triggers_reload(
+    hass: HomeAssistant,
+) -> None:
+    """Save valid options updates and trigger config entry reload."""
+    from custom_components.afterburner import _async_entry_updated
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Afterburner (Afterburner62497C)",
+        data={CONF_DEVICE_ID: "Afterburner62497C"},
+        options={CONF_DEVICE_ID: "Afterburner62497C"},
+        unique_id="afterburner62497c",
+    )
+    entry.add_to_hass(hass)
+    entry._state = ConfigEntryState.LOADED
+    entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
+
+    with patch.object(
+        hass.config_entries,
+        "async_reload",
+        new=AsyncMock(return_value=True),
+    ) as mock_reload:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert result["type"] == FlowResultType.FORM
+
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            user_input={CONF_DEVICE_ID: "Afterburner999999"},
+        )
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert entry.options[CONF_DEVICE_ID] == "Afterburner999999"
+        await hass.async_block_till_done()
+        mock_reload.assert_awaited_once_with(entry.entry_id)
