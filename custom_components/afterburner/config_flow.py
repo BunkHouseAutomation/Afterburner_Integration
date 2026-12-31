@@ -94,6 +94,9 @@ class AfterburnerOptionsFlowHandler(OptionsFlow):
                 errors[CONF_DEVICE_ID] = "invalid_device_id"
             else:
                 candidate = device_id.lower()
+                # A device ID may be present in both entry data and options. Options
+                # are the effective value after a change, so inspect options first
+                # and fall back to the original data only for entries not yet changed.
                 duplicate = any(
                     str(
                         entry.options.get(
