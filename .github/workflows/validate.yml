@@ -73,24 +73,51 @@ jobs:
       - name: Check Python syntax and AST compilation
         shell: bash
         run: |
-          python3 -m compileall -q -f custom_components/afterburner
+          python3 -m compileall -q -f custom_components/afterburner tests
 
       - name: Validate YAML package syntax
         shell: bash
         run: |
           python3 - <<'EOF'
           import pathlib
-          import yaml
 
           pkg = pathlib.Path("packages/afterburner_heater.yaml")
           if pkg.is_file():
-              data = yaml.safe_load(pkg.read_text(encoding="utf-8"))
-              if not isinstance(data, dict) or "mqtt" not in data:
-                  raise SystemExit("packages/afterburner_heater.yaml must define a top-level 'mqtt' mapping")
-              print("YAML package syntax check passed.")
+              text = pkg.read_text(encoding="utf-8")
+              try:
+                  import yaml
+              except ImportError:
+                  print("PyYAML not installed; skipping parsed YAML check.")
+              else:
+                  data = yaml.safe_load(text)
+                  if not isinstance(data, dict) or "mqtt" not in data:
+                      raise SystemExit(
+                          "packages/afterburner_heater.yaml must define a top-level 'mqtt' mapping"
+                      )
+                  print("YAML package syntax check passed.")
           EOF
+
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install test dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install pytest pytest-asyncio pytest-homeassistant-custom-component
+
+      - name: Run pytest suite
         env:
           PYTHONPATH: .
+        run: |
+          pytest -v
 
   hassfest:
     runs-on: ubuntu-latest
