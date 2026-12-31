@@ -123,5 +123,7 @@ async def test_options_flow_updates_entry_and_triggers_reload(
         )
         assert result["type"] == FlowResultType.CREATE_ENTRY
         assert entry.options[CONF_DEVICE_ID] == "Afterburner999999"
+
+        # Drain both entry-update callbacks and any reload tasks scheduled on the loop.
         await hass.async_block_till_done()
         mock_reload.assert_awaited_once_with(entry.entry_id)
