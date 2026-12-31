@@ -15,5 +15,20 @@
     "abort": {
       "already_configured": "This Afterburner device is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Afterburner Device",
+        "description": "Update the MQTT Device ID for this heater without recreating the entry.",
+        "data": {
+          "device_id": "Device ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Device ID must be 3–64 letters, numbers, underscores, or hyphens.",
+      "already_configured": "Another Afterburner entry is already using this Device ID."
+    }
   }
 }
