@@ -56,7 +56,10 @@ class AfterburnerFixedPumpRateNumber(AfterburnerMqttEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Publish a new fixed pump rate to MQTT."""
-        # Fixed pump-rate commands use the controller's one-decimal format.
+        # Fixed pump-rate commands use the controller's one-decimal protocol
+        # format, even if Home Assistant supplied a value with more precision.
+        # This formatting also keeps MQTT command payloads consistent across
+        # service calls and avoids ambiguous representations such as 3.700.
         await mqtt.async_publish(
             self.hass,
             self.topic("cmd/PumpFixed"),

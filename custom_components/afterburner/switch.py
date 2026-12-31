@@ -50,7 +50,10 @@ class AfterburnerThermostatSwitch(AfterburnerMqttEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: object) -> None:
         """Turn the thermostat on via JSONin."""
-        # JSONin accepts commands; sts/Run is used only to report state.
+        # The thermostat switch writes commands to the controller's JSONin
+        # endpoint, using the Run field to request the desired state. The
+        # sts/Run topic is a status feed; publishing to it would not command
+        # the heater and could give a false optimistic result.
         await mqtt.async_publish(
             self.hass,
             self.topic("JSONin"),
