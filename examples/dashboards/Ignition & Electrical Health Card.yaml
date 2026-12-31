@@ -1,0 +1,10 @@
+type: history-graph
+title: Glow Plug & Bus Voltage
+hours_to_show: 6
+entities:
+  - entity: sensor.main_floor_afterburner_afterburner62497c_input_voltage
+    name: Input V
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_voltage
+    name: Glow V
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_glow_current
+    name: Glow A
