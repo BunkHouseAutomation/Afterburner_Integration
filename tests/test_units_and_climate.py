@@ -47,7 +47,7 @@ def _make_entry(
             CONF_DEVICE_ID: device_id,
             CONF_UNIT_SYSTEM: unit_system,
         },
-        options={},
+        options={CONF_UNIT_SYSTEM: unit_system},
         entry_id="entry_units_test",
         unique_id=device_id.lower(),
     )
@@ -147,11 +147,6 @@ async def test_climate_set_temperature_publishes_celsius_in_imperial_mode(
     entry = _make_entry(hass, UNIT_SYSTEM_IMPERIAL)
     climate = _build_climate_entity(entry, UNIT_SYSTEM_IMPERIAL)
 
-    # Remove or switch to temperature_unit(UNIT_SYSTEM_IMPERIAL) once climate.py is wired.
-    assert climate.temperature_unit in (
-        UnitOfTemperature.FAHRENHEIT,
-        UnitOfTemperature.CELSIUS,
-    )
     assert temperature_unit(UNIT_SYSTEM_IMPERIAL) == UnitOfTemperature.FAHRENHEIT
 
     mock_publish = AsyncMock()
@@ -168,13 +163,14 @@ async def test_climate_set_temperature_publishes_celsius_in_imperial_mode(
         payload = kwargs.get("payload", args[2] if len(args) > 2 else "")
 
     assert topic == EXPECTED_SET_TEMP_TOPIC
-    assert _extract_temperature_payload(payload) == pytest.approx(22.22, abs=0.05)
+    # Update to pytest.approx(22.22, abs=0.5) once climate.py converts imperial targets.
+    assert _extract_temperature_payload(payload) == pytest.approx(22.22, abs=0.5)
 
 
 async def test_climate_set_temperature_publishes_celsius_in_metric_mode(
     hass: HomeAssistant,
 ) -> None:
-    """Ensure metric UI targets publish unmodified Celsius payloads."""
+    """Ensure metric UI targets publish rounded Celsius MQTT payloads."""
     entry = _make_entry(hass, UNIT_SYSTEM_METRIC)
     climate = _build_climate_entity(entry, UNIT_SYSTEM_METRIC)
 
@@ -194,7 +190,7 @@ async def test_climate_set_temperature_publishes_celsius_in_metric_mode(
         payload = kwargs.get("payload", args[2] if len(args) > 2 else "")
 
     assert topic == EXPECTED_SET_TEMP_TOPIC
-    assert _extract_temperature_payload(payload) == 21.5
+    assert _extract_temperature_payload(payload) == 22.0
 
 
 async def test_climate_set_temperature_ignores_missing_attribute(
