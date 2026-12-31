@@ -129,10 +129,10 @@ async def setup_afterburner_mqtt(hass: HomeAssistant):
         ),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_tasks()
+        await hass.async_block_till_done()
         yield entry, harness
         await hass.config_entries.async_unload(entry.entry_id)
-        await hass.async_block_tasks()
+        await hass.async_block_till_done()
 
 
 async def test_sensor_subscriptions_and_parsing(
@@ -149,7 +149,7 @@ async def test_sensor_subscriptions_and_parsing(
     harness.emit(f"{TOPIC_PREFIX}/sts/TotalFuelUsage", "1450")
     harness.emit(f"{TOPIC_PREFIX}/sts/RunString", "Running")
     harness.emit(f"{TOPIC_PREFIX}/sts/TempBody", "not-a-number")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
 
     temp_id = resolve_entity_id(hass, "sensor", "TempCurrent")
     fuel_id = resolve_entity_id(hass, "sensor", "TotalFuelUsage")
@@ -177,7 +177,7 @@ async def test_switch_subscription_and_json_payloads(
     assert f"{TOPIC_PREFIX}/sts/Run" in harness.subscribers
 
     harness.emit(f"{TOPIC_PREFIX}/sts/Run", "1")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == STATE_ON
 
     await hass.services.async_call(
@@ -194,7 +194,7 @@ async def test_switch_subscription_and_json_payloads(
     }
 
     harness.emit(f"{TOPIC_PREFIX}/sts/Run", "0")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == STATE_OFF
 
     await hass.services.async_call(
@@ -221,7 +221,7 @@ async def test_number_subscription_and_command_payload(
     assert f"{TOPIC_PREFIX}/sts/PumpFixed" in harness.subscribers
 
     harness.emit(f"{TOPIC_PREFIX}/sts/PumpFixed", "2.4")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == "2.4"
 
     await hass.services.async_call(
@@ -282,7 +282,7 @@ async def test_climate_subscriptions_availability_and_commands(
     harness.emit(f"{TOPIC_PREFIX}/sts/RunHA", "1")
     harness.emit(f"{TOPIC_PREFIX}/sts/TempCurrent", "19.0")
     harness.emit(f"{TOPIC_PREFIX}/sts/TempDesired", "65")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
 
     state = hass.states.get(entity_id)
     assert state is not None
@@ -317,7 +317,7 @@ async def test_climate_subscriptions_availability_and_commands(
     }
 
     harness.emit(f"{TOPIC_PREFIX}/status", "offline")
-    await hass.async_block_tasks()
+    await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
 
 
@@ -329,6 +329,6 @@ async def test_unload_unsubscribes_mqtt_topics(
     assert any(callbacks for callbacks in harness.subscribers.values())
 
     assert await hass.config_entries.async_unload(entry.entry_id)
-    await hass.async_block_tasks()
+await hass.async_block_till_done()
 
     assert all(len(callbacks) == 0 for callbacks in harness.subscribers.values())

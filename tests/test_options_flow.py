@@ -5,15 +5,15 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.afterburner.const import CONF_DEVICE_ID, DOMAIN
+
 try:
     from homeassistant.data_entries import FlowResultType
 except ImportError:  # pragma: no cover
     from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
-from custom_components.afterburner.const import CONF_DEVICE_ID, DOMAIN
 
 
 @pytest.mark.parametrize(
@@ -111,13 +111,29 @@ async def test_options_flow_updates_entry_and_triggers_reload(
     """Save valid options updates and trigger config entry reload."""
     entry = MockConfigEntry(
         domain=DOMAIN,
+        title="Afterburner (Afterburner62497C)",
         data={CONF_DEVICE_ID: "Afterburner62497C"},
         options={CONF_DEVICE_ID: "Afterburner62497C"},
         unique_id="afterburner62497c",
     )
     entry.add_to_hass(hass)
-    hass.config_entries._entries[entry.entry_id] = entry  # ensure registered lookup
-    entry._state = ConfigEntryState.LOADED
+
+    with (
+        patch(
+            "homeassistant.components.mqtt.async_wait_for_mqtt_client",
+            return_value=True,
+        ),
+        patch(
+            "homeassistant.components.mqtt.async_subscribe",
+            return_value=AsyncMock(),
+        ),
+        patch(
+            "homeassistant.components.mqtt.async_publish",
+            return_value=None,
+        ),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
 
     with patch.object(
         hass.config_entries,
