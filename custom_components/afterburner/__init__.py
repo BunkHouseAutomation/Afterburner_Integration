@@ -35,6 +35,7 @@ type AfterburnerConfigEntry = ConfigEntry[AfterburnerRuntimeData]
 
 def build_topic(device_id: str, suffix: str) -> str:
     """Build an MQTT topic under the device's configured prefix."""
+    # lstrip prevents leading slash variants from creating a double slash.
     return f"homeassistant/{device_id}/{suffix.lstrip('/')}"
 
 
@@ -72,6 +73,7 @@ async def _async_entry_updated(
     hass: HomeAssistant, entry: AfterburnerConfigEntry
 ) -> None:
     """Reload the config entry after options or metadata changes."""
+    # Reloading rebuilds runtime data and resubscribes entities to the new device ID.
     await hass.config_entries.async_reload(entry.entry_id)
 
 

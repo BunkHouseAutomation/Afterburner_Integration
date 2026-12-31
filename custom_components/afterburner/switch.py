@@ -50,6 +50,7 @@ class AfterburnerThermostatSwitch(AfterburnerMqttEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: object) -> None:
         """Turn the thermostat on via JSONin."""
+        # JSONin accepts commands; sts/Run is used only to report state.
         await mqtt.async_publish(
             self.hass,
             self.topic("JSONin"),
