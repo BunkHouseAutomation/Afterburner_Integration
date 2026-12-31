@@ -1,0 +1,13 @@
+type: history-graph
+title: Thermal Profile
+hours_to_show: 24
+refresh_interval: 60
+entities:
+  - entity: sensor.main_floor_afterburner_afterburner62497c_heater_desired_temperature
+    name: Desired
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_current_temperature
+    name: Current
+  - entity: sensor.main_floor_afterburner_afterburner62497c_body_temperature
+    name: Body
+  - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_pcb_temperature
+    name: PCB
