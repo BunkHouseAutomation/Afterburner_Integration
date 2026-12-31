@@ -1,0 +1,115 @@
+name: Validate Afterburner Integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate JSON files and schemas
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import json
+          import pathlib
+          import re
+
+          manifest_path = pathlib.Path("custom_components/afterburner/manifest.json")
+          hacs_path = pathlib.Path("hacs.json")
+          translation_path = pathlib.Path("custom_components/afterburner/translations/en.json")
+
+          for path in (manifest_path, hacs_path, translation_path):
+              if not path.is_file():
+                  raise SystemExit(f"Missing required file: {path}")
+              with path.open("r", encoding="utf-8") as handle:
+                  json.load(handle)
+
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          required_manifest_keys = {
+              "domain",
+              "name",
+              "codeowners",
+              "config_flow",
+              "dependencies",
+              "documentation",
+              "issue_tracker",
+              "requirements",
+              "version",
+          }
+          missing_keys = sorted(required_manifest_keys - set(manifest.keys()))
+          if missing_keys:
+              raise SystemExit(f"manifest.json missing keys: {', '.join(missing_keys)}")
+
+          if manifest["domain"] != "afterburner":
+              raise SystemExit(f"Unexpected domain in manifest.json: {manifest['domain']}")
+
+          if not re.match(r"^\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$", str(manifest["version"])):
+              raise SystemExit(f"manifest.json version is not valid semver: {manifest['version']}")
+
+          if "mqtt" not in manifest.get("dependencies", []):
+              raise SystemExit("manifest.json must list 'mqtt' in dependencies")
+
+          hacs = json.loads(hacs_path.read_text(encoding="utf-8"))
+          if not hacs.get("name"):
+              raise SystemExit("hacs.json must define a non-empty 'name'")
+
+          print("JSON schema checks passed.")
+          EOF
+
+      - name: Check Python syntax and AST compilation
+        shell: bash
+        run: |
+          python3 -m compileall -q -f custom_components/afterburner
+
+      - name: Validate YAML package syntax
+        shell: bash
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          import yaml
+
+          pkg = pathlib.Path("packages/afterburner_heater.yaml")
+          if pkg.is_file():
+              data = yaml.safe_load(pkg.read_text(encoding="utf-8"))
+              if not isinstance(data, dict) or "mqtt" not in data:
+                  raise SystemExit("packages/afterburner_heater.yaml must define a top-level 'mqtt' mapping")
+              print("YAML package syntax check passed.")
+          EOF
+        env:
+          PYTHONPATH: .
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Home Assistant hassfest validation
+        uses: home-assistant/actions/hassfest@master
+        with:
+          config_path: custom_components/afterburner
+
+  hacs-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate with HACS action
+        uses: hacs/action@main
+        with:
+          category: integration
