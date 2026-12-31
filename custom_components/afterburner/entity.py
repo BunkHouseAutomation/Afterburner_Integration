@@ -46,6 +46,7 @@ class AfterburnerMqttEntity(Entity):
         qos: int = 0,
     ) -> None:
         """Subscribe to a device topic and track cleanup."""
+        # Keep unsubscribe callbacks so reload and removal do not leave MQTT listeners behind.
         unsub = await mqtt.async_subscribe(
             self.hass,
             self.topic(suffix),

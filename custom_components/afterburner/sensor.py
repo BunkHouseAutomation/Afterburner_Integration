@@ -374,6 +374,7 @@ class AfterburnerSensor(AfterburnerMqttEntity, SensorEntity):
         def _message_received(msg: mqtt.ReceiveMessage) -> None:
             payload = msg.payload.strip()
             if self.entity_description.numeric:
+                # Controller text can be invalid or unavailable; represent it as unknown.
                 try:
                     self._attr_native_value = float(payload)
                 except ValueError:

@@ -94,6 +94,7 @@ class AfterburnerOptionsFlowHandler(OptionsFlow):
                 errors[CONF_DEVICE_ID] = "invalid_device_id"
             else:
                 candidate = device_id.lower()
+                # Options take precedence over entry data when an entry has been changed.
                 duplicate = any(
                     str(
                         entry.options.get(

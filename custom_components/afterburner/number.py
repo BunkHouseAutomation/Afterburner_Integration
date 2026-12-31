@@ -56,6 +56,7 @@ class AfterburnerFixedPumpRateNumber(AfterburnerMqttEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Publish a new fixed pump rate to MQTT."""
+        # Fixed pump-rate commands use the controller's one-decimal format.
         await mqtt.async_publish(
             self.hass,
             self.topic("cmd/PumpFixed"),
