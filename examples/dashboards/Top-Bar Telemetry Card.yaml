@@ -1,0 +1,13 @@
+type: glance
+title: Afterburner Overview
+columns: 4
+show_state: true
+entities:
+  - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_state
+    name: State
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_current_temperature
+    name: Temp
+  - entity: sensor.main_floor_afterburner_afterburner62497c_heater_fuel_usage
+    name: Usage
+  - entity: sensor.main_floor_afterburner_afterburner62497c_input_voltage
+    name: Volts
