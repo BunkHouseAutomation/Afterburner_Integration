@@ -1,0 +1,11 @@
+type: conditional
+conditions:
+  - condition: state
+    entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_error_state
+    state_not: "0"
+card:
+  type: markdown
+  title: Afterburner Fault
+  content: >
+    **Error {{ states('sensor.main_floor_afterburner_afterburner62497c_afterburner_error_state') }}:**
+    {{ states('sensor.main_floor_afterburner_afterburner62497c_afterburner_error_string') }}
