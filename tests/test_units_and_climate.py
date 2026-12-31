@@ -35,7 +35,7 @@ def _make_entry(
     unit_system: str,
     device_id: str = "Afterburner62497C",
 ) -> MockConfigEntry:
-    """Create and register a MockConfigEntry for unit tests."""
+    """Create and register a MockConfigEntry with runtime_data populated."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         title=f"Afterburner ({device_id})",
@@ -46,6 +46,10 @@ def _make_entry(
         options={},
         entry_id="entry_units_test",
         unique_id=device_id.lower(),
+    )
+    entry.runtime_data = SimpleNamespace(
+        device_id=device_id,
+        unit_system=unit_system,
     )
     entry.add_to_hass(hass)
     return entry
