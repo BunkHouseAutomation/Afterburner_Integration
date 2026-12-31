@@ -1,0 +1,69 @@
+"""Initialization for the Afterburner Diesel Heater Controller integration."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from homeassistant.components import mqtt
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.device_registry import DeviceInfo
+
+from .const import CONF_DEVICE_ID, DOMAIN
+
+PLATFORMS: list[Platform] = [
+    Platform.BUTTON,
+    Platform.CLIMATE,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
+
+
+@dataclass(slots=True)
+class AfterburnerRuntimeData:
+    """Runtime data stored per configured Afterburner heater."""
+
+    device_id: str
+    device_info: DeviceInfo
+
+
+type AfterburnerConfigEntry = ConfigEntry[AfterburnerRuntimeData]
+
+
+def build_topic(device_id: str, suffix: str) -> str:
+    """Build an MQTT topic under the device's configured prefix."""
+    return f"homeassistant/{device_id}/{suffix.lstrip('/')}"
+
+
+def build_device_info(device_id: str) -> DeviceInfo:
+    """Create shared DeviceInfo so all entities group under one device."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, device_id)},
+        name=f"Afterburner ({device_id})",
+        manufacturer="Afterburner",
+        model="Diesel Heater Controller",
+        serial_number=device_id,
+    )
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: AfterburnerConfigEntry) -> bool:
+    """Set up Afterburner from a config entry."""
+    if not await mqtt.async_wait_for_mqtt_client(hass):
+        raise ConfigEntryNotReady("MQTT integration is not ready")
+
+    device_id: str = entry.data[CONF_DEVICE_ID]
+    entry.runtime_data = AfterburnerRuntimeData(
+        device_id=device_id,
+        device_info=build_device_info(device_id),
+    )
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: AfterburnerConfigEntry) -> bool:
+    """Unload a config entry and its platforms."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
