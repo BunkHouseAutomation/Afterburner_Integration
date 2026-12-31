@@ -76,11 +76,6 @@ class AfterburnerConfigFlow(ConfigFlow, domain=DOMAIN):
 class AfterburnerOptionsFlowHandler(OptionsFlow):
     """Handle options for Afterburner Diesel Heater Controller."""
 
-# Comment out to resolve error
-#    def __init__(self, config_entry: ConfigEntry) -> None:
-#        """Initialize options flow."""
-#        self.config_entry = config_entry
-
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -98,13 +93,17 @@ class AfterburnerOptionsFlowHandler(OptionsFlow):
             if not _DEVICE_ID_PATTERN.match(device_id):
                 errors[CONF_DEVICE_ID] = "invalid_device_id"
             else:
+                candidate = device_id.lower()
                 duplicate = any(
-                    entry.entry_id != self.config_entry.entry_id
-                    and (
-                        entry.options.get(CONF_DEVICE_ID, entry.data.get(CONF_DEVICE_ID, ""))
-                        .lower()
-                        == device_id.lower()
+                    str(
+                        entry.options.get(
+                            CONF_DEVICE_ID,
+                            entry.data.get(CONF_DEVICE_ID, ""),
+                        )
                     )
+                    .strip()
+                    .lower()
+                    == candidate
                     for entry in self.hass.config_entries.async_entries(DOMAIN)
                 )
                 if duplicate:
