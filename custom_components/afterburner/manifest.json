@@ -1,13 +1,14 @@
 {
   "domain": "afterburner",
   "name": "Afterburner Diesel Heater Controller",
-  "codeowners": [],
+  "codeowners": ["@BunkHouseAutomation"],
   "config_flow": true,
   "dependencies": ["mqtt"],
-  "documentation": "https://www.mrjones.id.au/afterburner/assets/files/UserManual-V3.2.pdf",
+  "documentation": "https://github.com/BunkHouseAutomation/Afterburner_Integration#readme",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/YOUR_GITHUB_USER/afterburner-ha/issues",
+  "issue_tracker": "https://github.com/BunkHouseAutomation/Afterburner_Integration/issues",
+  "loggers": ["custom_components.afterburner"],
   "requirements": [],
   "version": "0.1.0"
 }
