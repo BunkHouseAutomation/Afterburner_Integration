@@ -14,6 +14,7 @@ import pytest
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.afterburner.const import (
@@ -50,6 +51,12 @@ def _make_entry(
     entry.runtime_data = SimpleNamespace(
         device_id=device_id,
         unit_system=unit_system,
+        device_info=DeviceInfo(
+            identifiers={(DOMAIN, device_id)},
+            name=f"Afterburner ({device_id})",
+            manufacturer="Mr Jones",
+            model="Afterburner V3.2",
+        ),
     )
     entry.add_to_hass(hass)
     return entry
