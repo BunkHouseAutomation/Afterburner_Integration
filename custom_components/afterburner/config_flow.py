@@ -30,7 +30,7 @@ class AfterburnerConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Create the options flow for this config entry."""
-        return AfterburnerOptionsFlowHandler(config_entry)
+        return AfterburnerOptionsFlowHandler()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
