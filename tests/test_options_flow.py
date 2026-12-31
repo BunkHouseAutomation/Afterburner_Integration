@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.afterburner.const import (
     CONF_DEVICE_ID,
@@ -35,9 +35,7 @@ async def test_options_flow_rejects_invalid_device_id(
     hass: HomeAssistant, bad_id: str
 ) -> None:
     """Reject invalid device_id values in the options flow."""
-    entry = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (Afterburner62497C)",
         data={
@@ -46,11 +44,9 @@ async def test_options_flow_rejects_invalid_device_id(
         },
         options={},
         entry_id="entry_1",
-        source=config_entries.SOURCE_USER,
         unique_id="afterburner62497c",
-        subentries_data=None,
     )
-    hass.config_entries._entries[entry.entry_id] = entry
+    entry.add_to_hass(hass)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == FlowResultType.FORM
@@ -70,32 +66,24 @@ async def test_options_flow_rejects_duplicate_device_id_case_insensitive(
     hass: HomeAssistant,
 ) -> None:
     """Prevent saving a device_id that collides case-insensitively with another entry."""
-    entry_1 = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry_1 = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (Afterburner62497C)",
         data={CONF_DEVICE_ID: "Afterburner62497C"},
         options={},
         entry_id="entry_1",
-        source=config_entries.SOURCE_USER,
         unique_id="afterburner62497c",
-        subentries_data=None,
     )
-    entry_2 = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry_2 = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (HeaterBunk)",
         data={CONF_DEVICE_ID: "HeaterBunk"},
         options={},
         entry_id="entry_2",
-        source=config_entries.SOURCE_USER,
         unique_id="heaterbunk",
-        subentries_data=None,
     )
-    hass.config_entries._entries[entry_1.entry_id] = entry_1
-    hass.config_entries._entries[entry_2.entry_id] = entry_2
+    entry_1.add_to_hass(hass)
+    entry_2.add_to_hass(hass)
 
     result = await hass.config_entries.options.async_init(entry_1.entry_id)
     result = await hass.config_entries.options.async_configure(
@@ -113,32 +101,24 @@ async def test_options_flow_rejects_duplicate_against_other_entry_options(
     hass: HomeAssistant,
 ) -> None:
     """Prevent colliding with another entry's overridden device_id in options."""
-    entry_1 = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry_1 = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (Afterburner62497C)",
         data={CONF_DEVICE_ID: "Afterburner62497C"},
         options={},
         entry_id="entry_1",
-        source=config_entries.SOURCE_USER,
         unique_id="afterburner62497c",
-        subentries_data=None,
     )
-    entry_2 = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry_2 = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (HeaterBunk)",
         data={CONF_DEVICE_ID: "HeaterBunk"},
         options={CONF_DEVICE_ID: "BunkHouseHeater"},
         entry_id="entry_2",
-        source=config_entries.SOURCE_USER,
         unique_id="heaterbunk",
-        subentries_data=None,
     )
-    hass.config_entries._entries[entry_1.entry_id] = entry_1
-    hass.config_entries._entries[entry_2.entry_id] = entry_2
+    entry_1.add_to_hass(hass)
+    entry_2.add_to_hass(hass)
 
     result = await hass.config_entries.options.async_init(entry_1.entry_id)
     result = await hass.config_entries.options.async_configure(
@@ -156,9 +136,7 @@ async def test_options_flow_updates_entry_and_triggers_reload(
     hass: HomeAssistant,
 ) -> None:
     """Save unit_system and device_id once so reload runs with await_count == 1."""
-    entry = config_entries.ConfigEntry(
-        version=1,
-        minor_version=1,
+    entry = MockConfigEntry(
         domain=DOMAIN,
         title="Afterburner (Afterburner62497C)",
         data={
@@ -167,11 +145,9 @@ async def test_options_flow_updates_entry_and_triggers_reload(
         },
         options={},
         entry_id="entry_1",
-        source=config_entries.SOURCE_USER,
         unique_id="afterburner62497c",
-        subentries_data=None,
     )
-    hass.config_entries._entries[entry.entry_id] = entry
+    entry.add_to_hass(hass)
 
     mock_reload = AsyncMock(return_value=True)
     with (
