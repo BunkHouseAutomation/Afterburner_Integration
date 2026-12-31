@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Afterburner Diesel Heater",
+        "description": "Enter the Device ID used in your heater's MQTT topics (for example, Afterburner62497C).",
+        "data": {
+          "device_id": "Device ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Device ID must be 3–64 letters, numbers, underscores, or hyphens."
+    },
+    "abort": {
+      "already_configured": "This Afterburner device is already configured."
+    }
+  }
+}
