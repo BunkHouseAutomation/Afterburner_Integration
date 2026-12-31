@@ -1,6 +1,7 @@
 {
   "domain": "afterburner",
   "name": "Afterburner Diesel Heater Controller",
+  "categories": ["climate"],
   "codeowners": ["@BunkHouseAutomation"],
   "config_flow": true,
   "dependencies": ["mqtt"],
