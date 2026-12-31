@@ -109,11 +109,12 @@ class AfterburnerOptionsFlowHandler(OptionsFlow):
                 if duplicate:
                     errors[CONF_DEVICE_ID] = "already_configured"
                 else:
-                    self.hass.config_entries.async_update_entry(
-                        self.config_entry,
-                        title=f"Afterburner ({device_id})",
-                        data={**self.config_entry.data, CONF_DEVICE_ID: device_id},
-                    )
+                    if self.config_entry.data.get(CONF_DEVICE_ID) != device_id:
+                        self.hass.config_entries.async_update_entry(
+                            self.config_entry,
+                            title=f"Afterburner ({device_id})",
+                            data={**self.config_entry.data, CONF_DEVICE_ID: device_id},
+                        )
                     return self.async_create_entry(
                         title="",
                         data={CONF_DEVICE_ID: device_id},
