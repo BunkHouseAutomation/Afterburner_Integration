@@ -1,0 +1,28 @@
+type: entities
+title: Frost & Maintenance
+entities:
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_enable
+    name: Frost Enable
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_mode
+    name: Frost Mode
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_start_temperature
+    name: Start Temp
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_target_temperature
+    name: Target Temp
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_rise
+    name: Rise
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_frost_hold
+    name: Hold
+  - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_total_runtime
+    name: Total Runtime
+  - entity: sensor.main_floor_afterburner_afterburner62497c_afterburner_wifi_signal
+    name: Wi-Fi Signal
+  - entity: button.main_floor_afterburner_afterburner62497c_afterburner_fuel_prime
+    name: Fuel Prime
+    tap_action:
+      action: call-service
+      service: button.press
+      target:
+        entity_id: button.main_floor_afterburner_afterburner62497c_afterburner_fuel_prime
+      confirmation:
+        text: Prime the fuel line on Main Floor Afterburner?
