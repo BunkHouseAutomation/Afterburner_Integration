@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -32,6 +32,7 @@ from homeassistant.components.switch import (
 )
 from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from custom_components.afterburner.const import CONF_DEVICE_ID, DOMAIN
 
@@ -85,6 +86,22 @@ class FakeMqttHarness:
             cb(msg)
 
 
+def resolve_entity_id(
+    hass: HomeAssistant,
+    domain: str,
+    unique_suffix: str,
+    device_id: str = DEVICE_ID,
+) -> str:
+    """Resolve a registered entity_id from EntityRegistry by platform and unique_id."""
+    registry = er.async_get(hass)
+    unique_id = f"{device_id}_{unique_suffix}"
+    entity_id = registry.async_get_entity_id(domain, DOMAIN, unique_id)
+    assert entity_id is not None, (
+        f"Entity not registered for {domain}.{DOMAIN} unique_id={unique_id}"
+    )
+    return entity_id
+
+
 @pytest.fixture
 async def setup_afterburner_mqtt(hass: HomeAssistant):
     """Set up the Afterburner config entry with a captured MQTT harness."""
@@ -134,10 +151,15 @@ async def test_sensor_subscriptions_and_parsing(
     harness.emit(f"{TOPIC_PREFIX}/sts/TempBody", "not-a-number")
     await hass.async_block_tasks()
 
-    temp_state = hass.states.get("sensor.afterburner_afterburner62497c_diesel_current_temperature")
-    fuel_state = hass.states.get("sensor.afterburner_afterburner62497c_total_fuel_used")
-    run_state = hass.states.get("sensor.afterburner_afterburner62497c_diesel_thermostat_run_string")
-    body_state = hass.states.get("sensor.afterburner_afterburner62497c_body_temperature")
+    temp_id = resolve_entity_id(hass, "sensor", "TempCurrent")
+    fuel_id = resolve_entity_id(hass, "sensor", "TotalFuelUsage")
+    run_id = resolve_entity_id(hass, "sensor", "RunString")
+    body_id = resolve_entity_id(hass, "sensor", "TempBody")
+
+    temp_state = hass.states.get(temp_id)
+    fuel_state = hass.states.get(fuel_id)
+    run_state = hass.states.get(run_id)
+    body_state = hass.states.get(body_id)
 
     assert temp_state is not None and temp_state.state == "21.5"
     assert fuel_state is not None and fuel_state.state == "1450.0"
@@ -150,7 +172,7 @@ async def test_switch_subscription_and_json_payloads(
 ) -> None:
     """Verify switch subscribes to sts/Run and publishes JSONin payloads."""
     _, harness = setup_afterburner_mqtt
-    entity_id = "switch.afterburner_afterburner62497c_diesel_thermostat_on_off"
+    entity_id = resolve_entity_id(hass, SWITCH_DOMAIN, "DTOnOff")
 
     assert f"{TOPIC_PREFIX}/sts/Run" in harness.subscribers
 
@@ -194,7 +216,7 @@ async def test_number_subscription_and_command_payload(
 ) -> None:
     """Verify number subscribes to sts/PumpFixed and publishes formatted cmd/PumpFixed."""
     _, harness = setup_afterburner_mqtt
-    entity_id = "number.afterburner_afterburner62497c_afterburner_fixed_pump_rate"
+    entity_id = resolve_entity_id(hass, NUMBER_DOMAIN, "SetPumpFixed")
 
     assert f"{TOPIC_PREFIX}/sts/PumpFixed" in harness.subscribers
 
@@ -222,8 +244,8 @@ async def test_button_press_payloads(
     """Verify reset trip fuel and prime buttons publish exact command payloads."""
     _, harness = setup_afterburner_mqtt
 
-    reset_id = "button.afterburner_afterburner62497c_afterburner_reset_trip_fuel"
-    prime_id = "button.afterburner_afterburner62497c_afterburner_fuel_prime"
+    reset_id = resolve_entity_id(hass, BUTTON_DOMAIN, "ResetFuelUsage")
+    prime_id = resolve_entity_id(hass, BUTTON_DOMAIN, "PrimePump")
 
     await hass.services.async_call(
         BUTTON_DOMAIN, SERVICE_PRESS, {ATTR_ENTITY_ID: reset_id}, blocking=True
@@ -251,7 +273,7 @@ async def test_climate_subscriptions_availability_and_commands(
 ) -> None:
     """Verify climate state updates, offline availability, and HVAC/temp commands."""
     _, harness = setup_afterburner_mqtt
-    entity_id = "climate.afterburner_afterburner62497c_heater_thermostat"
+    entity_id = resolve_entity_id(hass, CLIMATE_DOMAIN, "HeaterThermostat")
 
     for suffix in ("status", "sts/RunHA", "sts/TempCurrent", "sts/TempDesired"):
         assert f"{TOPIC_PREFIX}/{suffix}" in harness.subscribers
