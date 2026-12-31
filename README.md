@@ -52,7 +52,7 @@ Example card configurations for monitoring and controlling the **Main Floor Afte
 
 | File | Preview | Purpose | Notes |
 | --- | --- | --- | --- |
-| `entities-card.yaml` | — | Full device inspection card | Updated with all climate, switch, number, button, and sensor entities grouped into sections. |
+| `entities-card.yaml` | ![Entities Card](custom_components/afterburner/docs/images/Entities_Card.png) | Full device inspection card | Updated with all climate, switch, number, button, and sensor entities grouped into sections. |
 | `Top-Bar Telemetry Card.yaml` | ![Top-Bar Telemetry](custom_components/afterburner/docs/images/Top-Bar_Telemetry.png) | Compact glance overview | Quick summary of state, temperature, fuel usage, and input voltage. |
 | `Fault & Status Banner.yaml` | ![Fault & Status Banner](custom_components/afterburner/docs/images/Fault_%26_Status_Banner.png) | Conditional fault alert | Surfaces error codes and error strings only when `afterburner_error_state` is non-zero. |
 | `Temperature & Thermal Trend Card.yaml` | ![Temperature & Thermal Trend](custom_components/afterburner/docs/images/Temperature_%26_Thermal_Trend.png) | Multi-series thermal graph | Plots desired, current, body, and PCB temperatures over time. |
