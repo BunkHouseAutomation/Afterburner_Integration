@@ -1,17 +1,19 @@
-"""Constants for the Afterburner Diesel Heater Controller integration."""
+"""Constants for the Afterburner Diesel Heater Controller custom integration."""
 
 from __future__ import annotations
 
-from homeassistant.const import Platform
+from typing import Final
 
-DOMAIN = "afterburner"
-CONF_DEVICE_ID = "device_id"
-DEFAULT_DEVICE_ID = "Afterburner62497C"
+DOMAIN: Final = "afterburner"
 
-PLATFORMS: list[Platform] = [
-    Platform.BUTTON,
-    Platform.CLIMATE,
-    Platform.NUMBER,
-    Platform.SENSOR,
-    Platform.SWITCH,
-]
+CONF_DEVICE_ID: Final = "device_id"
+DEFAULT_DEVICE_ID: Final = "Afterburner62497C"
+
+CONF_UNIT_SYSTEM: Final = "unit_system"
+UNIT_SYSTEM_METRIC: Final = "metric"
+UNIT_SYSTEM_IMPERIAL: Final = "imperial"
+DEFAULT_UNIT_SYSTEM: Final = UNIT_SYSTEM_METRIC
+UNIT_SYSTEMS: Final[tuple[str, str]] = (
+    UNIT_SYSTEM_METRIC,
+    UNIT_SYSTEM_IMPERIAL,
+)
