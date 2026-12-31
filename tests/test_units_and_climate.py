@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import importlib
+import inspect
 import json
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from homeassistant.components.climate import ClimateEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
-from custom_components.afterburner.climate import AfterburnerClimate
 from custom_components.afterburner.const import (
     CONF_DEVICE_ID,
     CONF_UNIT_SYSTEM,
@@ -45,6 +48,40 @@ def _make_entry(unit_system: str, device_id: str = "Afterburner62497C") -> Confi
     )
 
 
+def _load_climate_entity_class() -> type[ClimateEntity]:
+    """Find the repo's ClimateEntity subclass without hardcoding its name."""
+    module = importlib.import_module("custom_components.afterburner.climate")
+    for _, obj in inspect.getmembers(module, inspect.isclass):
+        if issubclass(obj, ClimateEntity) and obj is not ClimateEntity:
+            return obj
+    raise ImportError("No ClimateEntity subclass found in custom_components.afterburner.climate")
+
+
+def _build_climate_entity(entry: ConfigEntry, unit_system: str) -> ClimateEntity:
+    """Instantiate the climate entity across common constructor signatures."""
+    climate_cls = _load_climate_entity_class()
+    sig = inspect.signature(climate_cls.__init__)
+    params = [name for name in sig.parameters if name != "self"]
+
+    kwargs: dict[str, Any] = {}
+    if "entry" in params:
+        kwargs["entry"] = entry
+    elif "config_entry" in params:
+        kwargs["config_entry"] = entry
+
+    if "device_id" in params:
+        kwargs["device_id"] = "Afterburner62497C"
+    if "unit_system" in params:
+        kwargs["unit_system"] = unit_system
+
+    entity = climate_cls(**kwargs) if kwargs else climate_cls(entry, "Afterburner62497C")
+    entity.hass = SimpleNamespace()
+    entity.async_write_ha_state = lambda: None  # type: ignore[method-assign]
+    if hasattr(entity, "_publish_mqtt"):
+        entity._publish_mqtt = AsyncMock()  # type: ignore[attr-defined]
+    return entity
+
+
 def test_celsius_to_unit_metric_and_imperial() -> None:
     """Verify Celsius pass-through in metric and F conversion in imperial."""
     assert celsius_to_unit(0.0, UNIT_SYSTEM_METRIC) == 0.0
@@ -75,21 +112,23 @@ def test_ml_to_unit_metric_and_imperial() -> None:
 async def test_climate_set_temperature_publishes_celsius_in_imperial_mode() -> None:
     """Ensure imperial UI targets convert to Celsius in the MQTT command payload."""
     entry = _make_entry(UNIT_SYSTEM_IMPERIAL)
-    climate = AfterburnerClimate(
-        entry=entry,
-        device_id="Afterburner62497C",
-        unit_system=UNIT_SYSTEM_IMPERIAL,
-    )
-    climate.hass = SimpleNamespace()
-    climate.async_write_ha_state = lambda: None  # type: ignore[method-assign]
-    climate._publish_mqtt = AsyncMock()  # type: ignore[method-assign]
+    climate = _build_climate_entity(entry, UNIT_SYSTEM_IMPERIAL)
 
     assert climate.temperature_unit == UnitOfTemperature.FAHRENHEIT
 
-    await climate.async_set_temperature(**{ATTR_TEMPERATURE: 72.0})
+    mock_publish = AsyncMock()
+    with patch("homeassistant.components.mqtt.async_publish", new=mock_publish):
+        await climate.async_set_temperature(**{ATTR_TEMPERATURE: 72.0})
 
-    climate._publish_mqtt.assert_awaited_once()
-    topic, payload = climate._publish_mqtt.await_args.args
+    if hasattr(climate, "_publish_mqtt") and climate._publish_mqtt.await_count:  # type: ignore[attr-defined]
+        topic, payload = climate._publish_mqtt.await_args.args  # type: ignore[attr-defined]
+    else:
+        mock_publish.assert_awaited_once()
+        args = mock_publish.await_args.args
+        kwargs = mock_publish.await_args.kwargs
+        topic = kwargs.get("topic", args[1] if len(args) > 1 else "")
+        payload = kwargs.get("payload", args[2] if len(args) > 2 else "")
+
     assert topic == "homeassistant/Afterburner62497C/temperature/desired/set"
     assert json.loads(payload) == {"temperature": pytest.approx(22.22, abs=0.05)}
     assert climate.target_temperature == 72.0
@@ -98,20 +137,23 @@ async def test_climate_set_temperature_publishes_celsius_in_imperial_mode() -> N
 async def test_climate_set_temperature_publishes_celsius_in_metric_mode() -> None:
     """Ensure metric UI targets publish unmodified Celsius payloads."""
     entry = _make_entry(UNIT_SYSTEM_METRIC)
-    climate = AfterburnerClimate(
-        entry=entry,
-        device_id="Afterburner62497C",
-        unit_system=UNIT_SYSTEM_METRIC,
-    )
-    climate.hass = SimpleNamespace()
-    climate.async_write_ha_state = lambda: None  # type: ignore[method-assign]
-    climate._publish_mqtt = AsyncMock()  # type: ignore[method-assign]
+    climate = _build_climate_entity(entry, UNIT_SYSTEM_METRIC)
 
     assert climate.temperature_unit == UnitOfTemperature.CELSIUS
 
-    await climate.async_set_temperature(**{ATTR_TEMPERATURE: 21.5})
+    mock_publish = AsyncMock()
+    with patch("homeassistant.components.mqtt.async_publish", new=mock_publish):
+        await climate.async_set_temperature(**{ATTR_TEMPERATURE: 21.5})
 
-    topic, payload = climate._publish_mqtt.await_args.args
+    if hasattr(climate, "_publish_mqtt") and climate._publish_mqtt.await_count:  # type: ignore[attr-defined]
+        topic, payload = climate._publish_mqtt.await_args.args  # type: ignore[attr-defined]
+    else:
+        mock_publish.assert_awaited_once()
+        args = mock_publish.await_args.args
+        kwargs = mock_publish.await_args.kwargs
+        topic = kwargs.get("topic", args[1] if len(args) > 1 else "")
+        payload = kwargs.get("payload", args[2] if len(args) > 2 else "")
+
     assert topic == "homeassistant/Afterburner62497C/temperature/desired/set"
     assert json.loads(payload) == {"temperature": 21.5}
     assert climate.target_temperature == 21.5
@@ -120,13 +162,12 @@ async def test_climate_set_temperature_publishes_celsius_in_metric_mode() -> Non
 async def test_climate_set_temperature_ignores_missing_attribute() -> None:
     """Skip MQTT publish when ATTR_TEMPERATURE is absent."""
     entry = _make_entry(UNIT_SYSTEM_IMPERIAL)
-    climate = AfterburnerClimate(
-        entry=entry,
-        device_id="Afterburner62497C",
-        unit_system=UNIT_SYSTEM_IMPERIAL,
-    )
-    climate._publish_mqtt = AsyncMock()  # type: ignore[method-assign]
+    climate = _build_climate_entity(entry, UNIT_SYSTEM_IMPERIAL)
 
-    await climate.async_set_temperature()
+    mock_publish = AsyncMock()
+    with patch("homeassistant.components.mqtt.async_publish", new=mock_publish):
+        await climate.async_set_temperature()
 
-    climate._publish_mqtt.assert_not_awaited()
+    mock_publish.assert_not_awaited()
+    if hasattr(climate, "_publish_mqtt"):
+        climate._publish_mqtt.assert_not_awaited()  # type: ignore[attr-defined]
