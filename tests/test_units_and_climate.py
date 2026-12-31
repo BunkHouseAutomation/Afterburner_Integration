@@ -12,8 +12,9 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from homeassistant.components.climate import ClimateEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.afterburner.const import (
     CONF_DEVICE_ID,
@@ -29,11 +30,13 @@ from custom_components.afterburner.units import (
 )
 
 
-def _make_entry(unit_system: str, device_id: str = "Afterburner62497C") -> ConfigEntry:
-    """Create a minimal ConfigEntry for unit tests."""
-    return ConfigEntry(
-        version=1,
-        minor_version=1,
+def _make_entry(
+    hass: HomeAssistant,
+    unit_system: str,
+    device_id: str = "Afterburner62497C",
+) -> MockConfigEntry:
+    """Create and register a MockConfigEntry for unit tests."""
+    entry = MockConfigEntry(
         domain=DOMAIN,
         title=f"Afterburner ({device_id})",
         data={
@@ -42,10 +45,10 @@ def _make_entry(unit_system: str, device_id: str = "Afterburner62497C") -> Confi
         },
         options={},
         entry_id="entry_units_test",
-        source="user",
         unique_id=device_id.lower(),
-        subentries_data=None,
     )
+    entry.add_to_hass(hass)
+    return entry
 
 
 def _load_climate_entity_class() -> type[ClimateEntity]:
@@ -57,7 +60,7 @@ def _load_climate_entity_class() -> type[ClimateEntity]:
     raise ImportError("No ClimateEntity subclass found in custom_components.afterburner.climate")
 
 
-def _build_climate_entity(entry: ConfigEntry, unit_system: str) -> ClimateEntity:
+def _build_climate_entity(entry: MockConfigEntry, unit_system: str) -> ClimateEntity:
     """Instantiate the climate entity across common constructor signatures."""
     climate_cls = _load_climate_entity_class()
     sig = inspect.signature(climate_cls.__init__)
@@ -109,9 +112,11 @@ def test_ml_to_unit_metric_and_imperial() -> None:
     assert ml_to_unit(10000.0, UNIT_SYSTEM_IMPERIAL) == pytest.approx(338.14, abs=0.05)
 
 
-async def test_climate_set_temperature_publishes_celsius_in_imperial_mode() -> None:
+async def test_climate_set_temperature_publishes_celsius_in_imperial_mode(
+    hass: HomeAssistant,
+) -> None:
     """Ensure imperial UI targets convert to Celsius in the MQTT command payload."""
-    entry = _make_entry(UNIT_SYSTEM_IMPERIAL)
+    entry = _make_entry(hass, UNIT_SYSTEM_IMPERIAL)
     climate = _build_climate_entity(entry, UNIT_SYSTEM_IMPERIAL)
 
     assert climate.temperature_unit == UnitOfTemperature.FAHRENHEIT
@@ -134,9 +139,11 @@ async def test_climate_set_temperature_publishes_celsius_in_imperial_mode() -> N
     assert climate.target_temperature == 72.0
 
 
-async def test_climate_set_temperature_publishes_celsius_in_metric_mode() -> None:
+async def test_climate_set_temperature_publishes_celsius_in_metric_mode(
+    hass: HomeAssistant,
+) -> None:
     """Ensure metric UI targets publish unmodified Celsius payloads."""
-    entry = _make_entry(UNIT_SYSTEM_METRIC)
+    entry = _make_entry(hass, UNIT_SYSTEM_METRIC)
     climate = _build_climate_entity(entry, UNIT_SYSTEM_METRIC)
 
     assert climate.temperature_unit == UnitOfTemperature.CELSIUS
@@ -159,9 +166,11 @@ async def test_climate_set_temperature_publishes_celsius_in_metric_mode() -> Non
     assert climate.target_temperature == 21.5
 
 
-async def test_climate_set_temperature_ignores_missing_attribute() -> None:
+async def test_climate_set_temperature_ignores_missing_attribute(
+    hass: HomeAssistant,
+) -> None:
     """Skip MQTT publish when ATTR_TEMPERATURE is absent."""
-    entry = _make_entry(UNIT_SYSTEM_IMPERIAL)
+    entry = _make_entry(hass, UNIT_SYSTEM_IMPERIAL)
     climate = _build_climate_entity(entry, UNIT_SYSTEM_IMPERIAL)
 
     mock_publish = AsyncMock()
