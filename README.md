@@ -45,3 +45,16 @@ Integrate an **Afterburner diesel heater controller** with Home Assistant over M
    ```yaml
    homeassistant:
      packages: !include_dir_named packages
+
+## Example Dashboards
+
+Example Lovelace card YAML files live under [examples/dashboards/](examples/dashboards/):
+
+- [Entities Card](examples/dashboards/entities-card.yaml) — Built-in Home Assistant `entities` card covering climate, controls, and V3.2 MQTT sensors.
+- [Flex Horseshoe Card](examples/dashboards/flex-horseshoe-card.yaml) — Gauged thermostat/fuel layout using `custom:flex-horseshoe-card` (requires installing the third-party card separately).
+
+> Note: Replace the `main_floor_afterburner_afterburner62497c_` entity prefixes with the IDs generated for your area and `device_id`.
+
+## HACS Installation
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assist
