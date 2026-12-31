@@ -1,0 +1,18 @@
+type: entities
+title: Fuel & Pump Diagnostics
+state_color: true
+entities:
+  - entity: sensor.main_floor_afterburner_afterburner62497c_heater_fuel_usage
+    name: Trip Fuel Used
+  - entity: sensor.main_floor_afterburner_afterburner62497c_total_fuel_used
+    name: Total Fuel Used
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate
+    name: Commanded Rate
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_fuel_rate_actual
+    name: Actual Rate
+  - entity: sensor.main_floor_afterburner_afterburner62497c_diesel_pump_fixed_rate
+    name: Fixed Rate (Sensor)
+  - entity: number.main_floor_afterburner_afterburner62497c_afterburner_fixed_pump_rate
+    name: Fixed Rate (Control)
+  - entity: button.main_floor_afterburner_afterburner62497c_afterburner_reset_trip_fuel
+    name: Reset Trip Fuel

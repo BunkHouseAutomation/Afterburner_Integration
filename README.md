@@ -46,15 +46,23 @@ Integrate an **Afterburner diesel heater controller** with Home Assistant over M
    homeassistant:
      packages: !include_dir_named packages
 
-## Example Dashboards
+## Lovelace Dashboard Examples
 
-Example Lovelace card YAML files live under [examples/dashboards/](examples/dashboards/):
+Example card configurations for monitoring and controlling the **Main Floor Afterburner** (`afterburner62497c`) in Home Assistant:
 
-- [Entities Card](examples/dashboards/entities-card.yaml) — Built-in Home Assistant `entities` card covering climate, controls, and V3.2 MQTT sensors.
-- [Flex Horseshoe Card](examples/dashboards/flex-horseshoe-card.yaml) — Gauged thermostat/fuel layout using `custom:flex-horseshoe-card` (requires installing the third-party card separately).
+| File | Purpose | Notes |
+| --- | --- | --- |
+| `entities-card.yaml` | Full device inspection card | Updated with all climate, switch, number, button, and sensor entities grouped into sections. |
+| `Top-Bar Telemetry Card.yaml` | Compact glance overview | Quick summary of state, temperature, fuel usage, and input voltage. |
+| `Fault & Status Banner.yaml` | Conditional fault alert | Surfaces error codes and error strings only when `afterburner_error_state` is non-zero. |
+| `Temperature & Thermal Trend Card.yaml` | Multi-series thermal graph | Plots desired, current, body, and PCB temperatures over time. |
+| `Fuel & Pump Diagnostics Card.yaml` | Fuel and pump troubleshooting | Combines trip/total fuel, commanded vs. actual rates, `PumpFixed` control, and trip reset. |
+| `Ignition & Electrical Health Card.yaml` | Start/bus voltage history | Tracks input voltage alongside glow-plug voltage and current. |
+| `Frost Protection & Maintenance Card.yaml` | Frost settings & guarded actions | Groups frost thresholds, runtime, Wi-Fi signal, and confirmation-gated fuel priming. |
+| `flex-horseshoe-card.yaml` | Custom gauge layout | Radial/horseshoe card configuration (requires the custom `flex-horseshoe-card` frontend resource). |
 
-> Note: Replace the `main_floor_afterburner_afterburner62497c_` entity prefixes with the IDs generated for your area and `device_id`.
+### Usage Notes
 
-## HACS Installation
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assist
+- **Entity ID prefix:** The examples use `main_floor_afterburner_afterburner62497c_`. Adjust the prefix if your Home Assistant device or area name differs.
+- **Custom cards:** `flex-horseshoe-card.yaml` depends on a third-party Lovelace card; all other examples use built-in Home Assistant cards.
+- **Spaces in filenames:** YAML files with spaces in their names (such as `Fault & Status Banner.yaml`
