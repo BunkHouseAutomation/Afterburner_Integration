@@ -58,7 +58,7 @@ Example card configurations for monitoring and controlling the **Main Floor Afte
 | `Temperature & Thermal Trend Card.yaml` | ![Temperature & Thermal Trend](custom_components/afterburner/docs/images/Temperature_%26_Thermal_Trend.png) | Multi-series thermal graph | Plots desired, current, body, and PCB temperatures over time. |
 | `Fuel & Pump Diagnostics Card.yaml` | ![Fuel & Pump Diagnostics](custom_components/afterburner/docs/images/Fuel_%26_Pump_Diagnostics.png) | Fuel and pump troubleshooting | Combines trip/total fuel, commanded vs. actual rates, `PumpFixed` control, and trip reset. |
 | `Ignition & Electrical Health Card.yaml` | ![Ignition & Electrical Health](custom_components/afterburner/docs/images/Ignition_%26_Electrical_Health.png) | Start/bus voltage history | Tracks input voltage alongside glow-plug voltage and current. |
-| `Frost Protection & Maintenance Card.yaml` | ![Frost Protection & Maintenance](custom_components/afterburner/docs/images/Frost_%26_Maintenance.png) | Frost settings & guarded actions | Groups frost thresholds, runtime, Wi-Fi signal, and confirmation-gated fuel priming. |
+| `Frost Protection & Maintenance Card.yaml` | ![Frost Protection & Maintenance](custom_components/afterburner/docs/images/Frost_Protection_%26_Maintenance.png) | Frost settings & guarded actions | Groups frost thresholds, runtime, Wi-Fi signal, and confirmation-gated fuel priming. |
 | `flex-horseshoe-card.yaml` | — | Custom gauge layout | Radial/horseshoe card configuration (requires the custom `flex-horseshoe-card` frontend resource). |
 
 ### Usage Notes
