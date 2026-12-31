@@ -117,7 +117,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          pytest -v
+          pytest -v -o asyncio_mode=auto
 
   hassfest:
     runs-on: ubuntu-latest
@@ -127,8 +127,6 @@ jobs:
 
       - name: Run Home Assistant hassfest validation
         uses: home-assistant/actions/hassfest@master
-        with:
-          config_path: custom_components/afterburner
 
   hacs-validation:
     runs-on: ubuntu-latest
