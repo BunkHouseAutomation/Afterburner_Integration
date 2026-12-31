@@ -7,7 +7,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flows import FlowResultType
+try:
+    from homeassistant.data_entries import FlowResultType
+except ImportError:  # pragma: no cover
+    from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.afterburner.const import CONF_DEVICE_ID, DOMAIN
