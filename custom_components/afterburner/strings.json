@@ -1,0 +1,44 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Afterburner Diesel Heater Controller",
+        "description": "Enter the Mr Jones Afterburner V3.2 device ID and preferred display units.",
+        "data": {
+          "device_id": "Device ID",
+          "unit_system": "Unit system"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Device ID must be 3-64 characters using letters, numbers, underscores, or hyphens.",
+      "already_configured": "A device with this ID is already configured."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Afterburner Options",
+        "data": {
+          "device_id": "Device ID",
+          "unit_system": "Unit system"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Device ID must be 3-64 characters using letters, numbers, underscores, or hyphens.",
+      "already_configured": "A device with this ID is already configured."
+    }
+  },
+  "selector": {
+    "unit_system": {
+      "options": {
+        "metric": "Metric (°C, mL, mL/hr)",
+        "imperial": "Imperial (°F, fl oz, fl oz/hr)"
+      }
+    }
+  }
+}
