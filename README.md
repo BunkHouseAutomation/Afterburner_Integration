@@ -50,19 +50,19 @@ Integrate an **Afterburner diesel heater controller** with Home Assistant over M
 
 Example card configurations for monitoring and controlling the **Main Floor Afterburner** (`afterburner62497c`) in Home Assistant:
 
-| File | Purpose | Notes |
-| --- | --- | --- |
-| `entities-card.yaml` | Full device inspection card | Updated with all climate, switch, number, button, and sensor entities grouped into sections. |
-| `Top-Bar Telemetry Card.yaml` | Compact glance overview | Quick summary of state, temperature, fuel usage, and input voltage. |
-| `Fault & Status Banner.yaml` | Conditional fault alert | Surfaces error codes and error strings only when `afterburner_error_state` is non-zero. |
-| `Temperature & Thermal Trend Card.yaml` | Multi-series thermal graph | Plots desired, current, body, and PCB temperatures over time. |
-| `Fuel & Pump Diagnostics Card.yaml` | Fuel and pump troubleshooting | Combines trip/total fuel, commanded vs. actual rates, `PumpFixed` control, and trip reset. |
-| `Ignition & Electrical Health Card.yaml` | Start/bus voltage history | Tracks input voltage alongside glow-plug voltage and current. |
-| `Frost Protection & Maintenance Card.yaml` | Frost settings & guarded actions | Groups frost thresholds, runtime, Wi-Fi signal, and confirmation-gated fuel priming. |
-| `flex-horseshoe-card.yaml` | Custom gauge layout | Radial/horseshoe card configuration (requires the custom `flex-horseshoe-card` frontend resource). |
+| File | Preview | Purpose | Notes |
+| --- | --- | --- | --- |
+| `entities-card.yaml` | — | Full device inspection card | Updated with all climate, switch, number, button, and sensor entities grouped into sections. |
+| `Top-Bar Telemetry Card.yaml` | ![Top-Bar Telemetry](custom_components/afterburner/docs/images/Top-Bar_Telemetry.png) | Compact glance overview | Quick summary of state, temperature, fuel usage, and input voltage. |
+| `Fault & Status Banner.yaml` | ![Fault & Status Banner](custom_components/afterburner/docs/images/Fault_%26_Status_Banner.png) | Conditional fault alert | Surfaces error codes and error strings only when `afterburner_error_state` is non-zero. |
+| `Temperature & Thermal Trend Card.yaml` | ![Temperature & Thermal Trend](custom_components/afterburner/docs/images/Temperature_%26_Thermal_Trend.png) | Multi-series thermal graph | Plots desired, current, body, and PCB temperatures over time. |
+| `Fuel & Pump Diagnostics Card.yaml` | ![Fuel & Pump Diagnostics](custom_components/afterburner/docs/images/Fuel_%26_Pump_Diagnostics.png) | Fuel and pump troubleshooting | Combines trip/total fuel, commanded vs. actual rates, `PumpFixed` control, and trip reset. |
+| `Ignition & Electrical Health Card.yaml` | ![Ignition & Electrical Health](custom_components/afterburner/docs/images/Ignition_%26_Electrical_Health.png) | Start/bus voltage history | Tracks input voltage alongside glow-plug voltage and current. |
+| `Frost Protection & Maintenance Card.yaml` | ![Frost Protection & Maintenance](custom_components/afterburner/docs/images/Frost_%26_Maintenance.png) | Frost settings & guarded actions | Groups frost thresholds, runtime, Wi-Fi signal, and confirmation-gated fuel priming. |
+| `flex-horseshoe-card.yaml` | — | Custom gauge layout | Radial/horseshoe card configuration (requires the custom `flex-horseshoe-card` frontend resource). |
 
 ### Usage Notes
 
 - **Entity ID prefix:** The examples use `main_floor_afterburner_afterburner62497c_`. Adjust the prefix if your Home Assistant device or area name differs.
-- **Custom cards:** `flex-horseshoe-card.yaml` depends on a third-party Lovelace card; all other examples use built-in Home Assistant cards.
-- **Spaces in filenames:** YAML files with spaces in their names (such as `Fault & Status Banner.yaml`
+- **Image path:** Screenshots live under `custom_components/afterburner/docs/images/` using `%26` encoding for `&` in image URLs.
+- **HACS / hassfest check:** Having `docs/` inside `custom_components/afterburner/` works for relative README links, though if `hassfest` or a packaging rule ever flags non-integration files inside `custom_components/afterburner/`, moving the screenshots to repo-root `docs/images/` is a clean fallback.
