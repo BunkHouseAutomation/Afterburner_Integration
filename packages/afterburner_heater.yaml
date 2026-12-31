@@ -1,0 +1,311 @@
+---
+
+### 2. `packages/afterburner_heater.yaml`
+
+```yaml
+# ============================================================
+# MQTT Package: Afterburner Diesel Heater Controller
+# Replace YOUR_DEVICE_ID with each user's device ID
+# (e.g., Afterburner62497C) before reloading MQTT.
+# ============================================================
+mqtt:
+  sensor:
+    - name: "Afterburner State"
+      unique_id: "YOUR_DEVICE_ID_Status"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/status"
+      value_template: "{{ value }}"
+      icon: mdi:state-machine
+
+    - name: "Diesel Thermostat Run State"
+      unique_id: "YOUR_DEVICE_ID_RunState"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/RunState"
+      value_template: "{{ value }}"
+      icon: mdi:state-machine
+
+    - name: "Diesel Thermostat Run String"
+      unique_id: "YOUR_DEVICE_ID_RunString"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/RunString"
+      value_template: "{{ value }}"
+      icon: mdi:state-machine
+
+    - name: "Afterburner Error State"
+      unique_id: "YOUR_DEVICE_ID_ErrorState"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/ErrorState"
+      value_template: "{{ value }}"
+      icon: mdi:alert-circle-outline
+
+    - name: "Afterburner Error String"
+      unique_id: "YOUR_DEVICE_ID_ErrorString"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/ErrorString"
+      value_template: "{{ value }}"
+      icon: mdi:alert-circle-outline
+
+    - name: "Heater Desired Temperature"
+      unique_id: "YOUR_DEVICE_ID_TempDesired"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempDesired"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:home-thermometer
+
+    - name: "Diesel Current Temperature"
+      unique_id: "YOUR_DEVICE_ID_TempCurrent"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempCurrent"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:home-thermometer-outline
+
+    - name: "Diesel Additional Temperature"
+      unique_id: "YOUR_DEVICE_ID_Temp2Current"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/Temp2Current"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:home-thermometer-outline
+
+    - name: "Body Temperature"
+      unique_id: "YOUR_DEVICE_ID_TempBody"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempBody"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:engine-outline
+
+    - name: "Heater Fuel Usage"
+      unique_id: "YOUR_DEVICE_ID_FuelUsage"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FuelUsage"
+      value_template: "{{ value }}"
+      device_class: volume
+      state_class: measurement
+      unit_of_measurement: "mL"
+      icon: mdi:fuel
+
+    - name: "Total Fuel Used"
+      unique_id: "YOUR_DEVICE_ID_TotalFuelUsage"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TotalFuelUsage"
+      value_template: "{{ value }}"
+      device_class: volume
+      state_class: total_increasing
+      unit_of_measurement: "mL"
+      icon: mdi:fuel
+
+    - name: "Glowplug Time"
+      unique_id: "YOUR_DEVICE_ID_GlowPlugTime"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/SysGlowTime"
+      value_template: "{{ value }}"
+      device_class: duration
+      state_class: measurement
+      unit_of_measurement: "s"
+      icon: mdi:timelapse
+
+    - name: "Diesel Glow Current"
+      unique_id: "YOUR_DEVICE_ID_GlowCurrent"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/GlowCurrent"
+      value_template: "{{ value }}"
+      device_class: current
+      state_class: measurement
+      unit_of_measurement: "A"
+
+    - name: "Diesel Glow Voltage"
+      unique_id: "YOUR_DEVICE_ID_GlowVoltage"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/GlowVoltage"
+      value_template: "{{ value }}"
+      device_class: voltage
+      state_class: measurement
+      unit_of_measurement: "V"
+      icon: mdi:lightning-bolt
+
+    - name: "Diesel Glow Thermostat"
+      unique_id: "YOUR_DEVICE_ID_GlowThermostat"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/Thermostat"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:thermostat
+
+    - name: "Diesel Glow Thermostat Mode"
+      unique_id: "YOUR_DEVICE_ID_GlowThermostatMode"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/ThermostatMode"
+      value_template: "{{ value }}"
+      icon: mdi:error
+
+    - name: "Input Voltage"
+      unique_id: "YOUR_DEVICE_ID_InputVoltage"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/InputVoltage"
+      device_class: voltage
+      state_class: measurement
+      unit_of_measurement: "V"
+      icon: mdi:lightning-bolt
+
+    - name: "Fan RPM"
+      unique_id: "YOUR_DEVICE_ID_FanRPM"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FanRPM"
+      state_class: measurement
+      unit_of_measurement: "RPM"
+      icon: mdi:fan
+
+    - name: "Diesel Fuel Rate"
+      unique_id: "YOUR_DEVICE_ID_FuelRate"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FuelRate"
+      state_class: measurement
+      unit_of_measurement: "mL/hr"
+      icon: mdi:fuel
+
+    - name: "Diesel Fuel Rate Actual"
+      unique_id: "YOUR_DEVICE_ID_PumpActual"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/PumpActual"
+      state_class: measurement
+      unit_of_measurement: "mL/hr"
+      icon: mdi:fuel
+
+    - name: "Diesel Pump Fixed Rate"
+      unique_id: "YOUR_DEVICE_ID_PumpFixed"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/PumpFixed"
+      state_class: measurement
+      unit_of_measurement: "mL/hr"
+      icon: mdi:fuel
+
+    - name: "Diesel Frost Mode"
+      unique_id: "YOUR_DEVICE_ID_FrostMode"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostMode"
+      value_template: "{{ value }}"
+      icon: mdi:snowflake-alert
+
+    - name: "Diesel Frost Enable"
+      unique_id: "YOUR_DEVICE_ID_FrostEnable"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostEnable"
+      value_template: "{{ value }}"
+      icon: mdi:snowflake-check
+
+    - name: "Diesel Frost Start Temperature"
+      unique_id: "YOUR_DEVICE_ID_FrostOn"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostOn"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:snowflake-thermometer
+
+    - name: "Diesel Frost Rise"
+      unique_id: "YOUR_DEVICE_ID_FrostRise"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostRise"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:thermometer-chevron-up
+
+    - name: "Diesel Frost Target Temperature"
+      unique_id: "YOUR_DEVICE_ID_FrostTarget"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostTarget"
+      value_template: "{{ value }}"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:thermometer-check
+
+    - name: "Diesel Frost Hold"
+      unique_id: "YOUR_DEVICE_ID_FrostHold"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/FrostHold"
+      value_template: "{{ value }}"
+      icon: mdi:snowflake-off
+
+    - name: "Afterburner PCB Temperature"
+      unique_id: "YOUR_DEVICE_ID_TempPCB"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempPCB"
+      device_class: temperature
+      state_class: measurement
+      unit_of_measurement: "°C"
+      icon: mdi:chip
+
+    - name: "Afterburner WiFi Signal"
+      unique_id: "YOUR_DEVICE_ID_WifiRSSI"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/WifiRSSI"
+      device_class: signal_strength
+      state_class: measurement
+      unit_of_measurement: "dBm"
+      icon: mdi:wifi
+
+    - name: "Afterburner Total Runtime"
+      unique_id: "YOUR_DEVICE_ID_TotalRunTime"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TotalRunTime"
+      device_class: duration
+      state_class: total_increasing
+      unit_of_measurement: "s"
+      icon: mdi:clock-outline
+
+  number:
+    - name: "Afterburner Fixed Pump Rate"
+      unique_id: "YOUR_DEVICE_ID_SetPumpFixed"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/PumpFixed"
+      command_topic: "homeassistant/YOUR_DEVICE_ID/cmd/PumpFixed"
+      min: 1.0
+      max: 5.5
+      step: 0.1
+      unit_of_measurement: "Hz"
+      icon: mdi:pump
+
+  button:
+    - name: "Afterburner Reset Trip Fuel"
+      unique_id: "YOUR_DEVICE_ID_ResetFuelUsage"
+      command_topic: "homeassistant/YOUR_DEVICE_ID/cmd/FuelUsage"
+      payload_press: "0"
+      icon: mdi:gas-station-off
+
+    - name: "Afterburner Fuel Prime"
+      unique_id: "YOUR_DEVICE_ID_PrimePump"
+      command_topic: "homeassistant/YOUR_DEVICE_ID/cmd/Prime"
+      payload_press: "1"
+      icon: mdi:water-pump
+
+  switch:
+    - name: "Diesel Thermostat On / Off"
+      unique_id: "YOUR_DEVICE_ID_DTOnOff"
+      state_topic: "homeassistant/YOUR_DEVICE_ID/sts/Run"
+      command_topic: "homeassistant/YOUR_DEVICE_ID/JSONin"
+      value_template: "{{ value }}"
+      payload_on: '{"Run":1}'
+      payload_off: '{"Run":0}'
+      state_on: "1"
+      state_off: "0"
+      optimistic: false
+      retain: false
+      qos: 0
+      icon: mdi:power
+
+  climate:
+    - name: "Heater Thermostat"
+      unique_id: "YOUR_DEVICE_ID_HeaterThermostat"
+      retain: false
+      temperature_unit: "C"
+      min_temp: 45
+      max_temp: 95
+      temp_step: 1
+      modes:
+        - "off"
+        - "heat"
+      availability_topic: "homeassistant/YOUR_DEVICE_ID/status"
+      payload_available: "online"
+      payload_not_available: "offline"
+      mode_state_topic: "homeassistant/YOUR_DEVICE_ID/sts/RunHA"
+      mode_state_template: >
+        {% if value in ("1", "heat") %}
+          heat
+        {% else %}
+          off
+        {% endif %}
+      mode_command_topic: "homeassistant/YOUR_DEVICE_ID/cmd/Run"
+      mode_command_template: >
+        {% if value == "heat" %}
+          1
+        {% else %}
+          0
+        {% endif %}
+      current_temperature_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempCurrent"
+      temperature_state_topic: "homeassistant/YOUR_DEVICE_ID/sts/TempDesired"
+      temperature_command_topic: "homeassistant/YOUR_DEVICE_ID/cmd/TempDesired"
