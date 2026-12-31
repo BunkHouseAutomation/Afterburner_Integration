@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Afterburner Diesel Heater",
-        "description": "Enter the Device ID used in your heater's MQTT topics (for example, Afterburner62497C).",
+        "description": "For Mr Jones Afterburner controllers (V3.2 MQTT firmware). Enter the Device ID from your MQTT topics (for example, Afterburner62497C).",
         "data": {
           "device_id": "Device ID"
         }
@@ -20,7 +20,7 @@
     "step": {
       "init": {
         "title": "Configure Afterburner Device",
-        "description": "Update the MQTT Device ID for this heater without recreating the entry.",
+        "description": "Update the MQTT Device ID for this Mr Jones Afterburner controller without recreating the entry.",
         "data": {
           "device_id": "Device ID"
         }
